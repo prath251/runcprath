@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import portrait from "@/assets/pratham_portrait.jpg.asset.json";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 export const Route = createFileRoute("/")({
@@ -148,7 +149,10 @@ function Index() {
   useEffect(() => {
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.12 });
     document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const onScroll = () => document.documentElement.style.setProperty("--sy", String(Math.min(window.scrollY, 900)));
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); };
   }, []);
 
   return (
@@ -194,7 +198,15 @@ function Index() {
               <div className="rise mt-10" style={{ animationDelay: "0.4s" }}><Social className="border-ink-border text-ink-muted hover:text-ink-foreground" /></div>
             </div>
             <div className="rise relative mx-auto w-full max-w-md" style={{ animationDelay: "0.2s" }}>
-              <div className="orb aspect-square w-full" />
+              <div className="hero-photo relative aspect-square w-full">
+                <div className="orb absolute inset-0 opacity-80" />
+                {[["-left-2 top-6 size-8", "0s"], ["right-0 top-1/4 size-5", "1.2s"], ["bottom-8 left-4 size-4", "2s"], ["-right-3 bottom-1/4 size-10", "0.6s"]].map(([c, d]) => (
+                  <span key={c} className={`bubble absolute z-10 rounded-full ${c}`} style={{ animationDelay: d }} />
+                ))}
+                <div className="blob absolute inset-[9%] overflow-hidden">
+                  <img src={portrait.url} alt="Pratham Jadhav" width={577} height={800} className="size-full object-cover object-top" />
+                </div>
+              </div>
             </div>
           </div>
         </header>
