@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Portfolio is a single page (src/routes/index.tsx) with hash sections; hero orb is pure CSS (.orb in styles.css) to avoid image weight.
+- Contact form opens the visitor mail app (mailto) since there is no backend.
