@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import portrait from "@/assets/pratham_portrait.jpg.asset.json";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { sendContactEmail } from "@/lib/contact-email";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -118,27 +120,38 @@ function Preview({ kind }: { kind: "resume" | "watch" }) {
 
 function ContactForm() {
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
-  function submit(e: FormEvent<HTMLFormElement>) {
+  const [sending, setSending] = useState(false);
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    if (sending) return;
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const get = (k: string) => String(f.get(k) ?? "").trim();
     const name = get("name"), email = get("email"), subject = get("subject"), message = get("message");
     if (!name || !subject || !message) return setStatus({ ok: false, msg: "Please fill in every field." });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setStatus({ ok: false, msg: "Please enter a valid email address." });
-    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${message}\n\n— ${name} (${email})`)}`;
-    setStatus({ ok: true, msg: "Thanks! Your email app should open with the message ready to send." });
-    e.currentTarget.reset();
+    setSending(true);
+    setStatus(null);
+    try {
+      await sendContactEmail({ name, email, subject, message });
+      setStatus({ ok: true, msg: "Thanks! Your message has been sent." });
+      form.reset();
+    } catch (error) {
+      setStatus({ ok: false, msg: error instanceof Error && error.message.startsWith("Your message") ? error.message : "Your message could not be sent. Please check your connection and try again." });
+    } finally {
+      setSending(false);
+    }
   }
   const field = "w-full rounded-xl border border-ink-border bg-ink-foreground/5 px-4 py-3 text-sm outline-hidden transition placeholder:text-ink-muted focus:border-primary";
   return (
-    <form onSubmit={submit} noValidate className="space-y-4 rounded-3xl border border-ink-border bg-ink-foreground/[0.03] p-6 md:p-8">
+    <form onSubmit={submit} noValidate aria-busy={sending} className="space-y-4 rounded-3xl border border-ink-border bg-ink-foreground/[0.03] p-6 md:p-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <input name="name" aria-label="Name" placeholder="Name" className={field} />
         <input name="email" type="email" aria-label="Email" placeholder="Email" className={field} />
       </div>
       <input name="subject" aria-label="Subject" placeholder="Subject" className={field} />
       <textarea name="message" aria-label="Message" placeholder="Message" rows={5} className={field} />
-      <button className="w-full rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90">Send Message</button>
+      <Button type="submit" disabled={sending} className="h-12 w-full rounded-full px-6 text-sm font-semibold">{sending ? "Sending…" : "Send Message"}</Button>
       {status && <p role="status" className={`text-sm ${status.ok ? "text-success" : "text-destructive"}`}>{status.msg}</p>}
     </form>
   );

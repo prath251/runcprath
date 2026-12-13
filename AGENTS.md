@@ -30,4 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Portfolio is a single page (src/routes/index.tsx) with hash sections; hero orb is pure CSS (.orb in styles.css) to avoid image weight.
-- Contact form opens the visitor mail app (mailto) since there is no backend.
+- Contact submissions use the browser-safe EmailJS REST helper in src/lib/contact-email.ts; keep private credentials out of this public-key flow and show success only after EmailJS accepts the send.
